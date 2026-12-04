@@ -15,12 +15,14 @@ import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
 import VerifyOtp from './pages/auth/VerifyOtp';
 import ForgotPassword from './pages/auth/ForgotPassword';
+import { Toaster } from 'sonner';
 
 export default function App() {
   return (
     <BrowserRouter>
       <div className="min-h-screen flex flex-col bg-slate-50 text-slate-800">
         <Navbar />
+        <Toaster position='top-right' richColors/>
 
         <div className="bg-white border-b px-6 py-2 flex flex-wrap gap-4 text-xs font-semibold text-primary-600">
           <Link to="/" className="hover:underline">Home</Link>
