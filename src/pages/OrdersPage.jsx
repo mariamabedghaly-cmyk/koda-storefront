@@ -23,6 +23,8 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://e-commerce-ap
 
 const FILTERS = ['all', 'pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'];
 
+const CANCELLABLE_STATUSES = ['pending', 'confirmed'];
+
 const STATUS_STYLES = {
   pending: 'bg-amber-50 text-amber-700 ring-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-500/30',
   confirmed: 'bg-sky-50 text-sky-700 ring-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:ring-sky-500/30',
@@ -260,7 +262,7 @@ export default function OrdersPage() {
                   <Button variant="outline" size="sm" icon={Eye} onClick={() => openDetails(order._id)}>
                     View details
                   </Button>
-                  {order.status === 'pending' ? (
+                  {CANCELLABLE_STATUSES.includes(order.status) ? (
                     <Button variant="danger" size="sm" icon={XCircle} onClick={() => setCancelTarget(order)}>
                       Cancel order
                     </Button>
@@ -310,7 +312,7 @@ export default function OrdersPage() {
             <Button variant="secondary" onClick={() => setSelected(null)}>
               Close
             </Button>
-            {selected?.status === 'pending' ? (
+            {CANCELLABLE_STATUSES.includes(selected?.status) ? (
               <Button
                 variant="danger"
                 icon={XCircle}
