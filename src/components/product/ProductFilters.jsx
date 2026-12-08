@@ -35,8 +35,13 @@ export default function ProductFilters({
   onClose,
 }) {
   const hasFilters = Boolean(
-    filters.category || filters.brand || filters.minPrice !== '' || filters.maxPrice !== ''
-  );
+  filters.query ||
+  filters.category ||
+  filters.brand ||
+  filters.minPrice !== '' ||
+  filters.maxPrice !== '' ||
+  filters.sort
+);
 
   return (
     <aside className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
