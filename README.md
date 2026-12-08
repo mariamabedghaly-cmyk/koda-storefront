@@ -4,7 +4,15 @@ Welcome to the **Koda Storefront** repository! This project represents the custo
 
 * **Repository:** [https://github.com/mariamabedghaly-cmyk/koda-storefront](https://github.com/mariamabedghaly-cmyk/koda-storefront)
 * **Team:** Member 1 (Team Leader) & Members 2 through 9
+* **Role:** Led and reviewed the team's work: set the stack and folder structure, wrote the task briefs in this README, and reviewed every pull request
 * **Tech Stack:** React 19, Vite, Tailwind CSS v4, React Router DOM v6, Axios, Lucide Icons (`lucide-react`), React Hook Form, Zod
+
+## What this project is
+
+The customer-facing storefront of the Koda Store e-commerce platform: browsing, cart, checkout and order history against a live REST API.
+
+This repository is also the working brief for the team that built it. The sections below are the task specifications each member worked from, and the contribution rules at the end describe the branch and pull-request flow we used: one feature branch per member, one pull request each, reviewed and merged into `develop` and then `main`.
+
 
 ## 📦 Standardized Team Libraries (Installed & Ready)
 
