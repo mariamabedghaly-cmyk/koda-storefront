@@ -20,14 +20,14 @@ export default function RegisterForm() {
 
   const onValid = async (values) => {
     const payload = await registerUser(values);
-    if (payload.success) {
+
+    if (payload?.success) {
+      const { email, username } = values;
       reset();
       toast.success(payload.message);
-      const x = setTimeout(() => {
-        navigate("/");
-      }, 2000);
+      navigate("/verify-otp", { state: { email, username, mode: "register" } });
     } else {
-      toast.error(payload.message)
+      toast.error(payload?.message || "Something went wrong, please try again");
     }
   };
 

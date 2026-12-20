@@ -1,13 +1,13 @@
 import { useForm } from "react-hook-form";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Loader, Zap, Mail } from "lucide-react";
 import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { forgetPassword } from "./services/forgetService";
 import { toast } from "sonner";
-// import { sendResetCode } from "./services/api";
 
 export default function ForgotPasswordForm() {
+  const navigate = useNavigate();
   const {
     register,
     reset,
@@ -24,9 +24,12 @@ export default function ForgotPasswordForm() {
 
   const onValid = async (values) => {
     const payload = await forgetPassword(values);
+
     if (payload?.success) {
+      const { email } = values;
       toast.success(payload?.message);
       reset();
+      navigate("/verify-otp", { state: { email, mode: "reset" } });
     } else {
       toast.error(payload?.message || "Something went wrong");
     }

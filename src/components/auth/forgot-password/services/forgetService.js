@@ -9,6 +9,9 @@ export const forgetPassword = async (email) => {
     });
     return response.data;
   } catch (error) {
-    return error.response.data;
+    return error.response?.data || {
+      success: false,
+      message: "Something went wrong, please check your connection and try again",
+    };
   }
 };

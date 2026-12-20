@@ -4,6 +4,8 @@ import axios from "axios";
 import { CircleUser, Lock, Mail, Phone } from "lucide-react";
 import AddressBook from "../components/profile/AddressBook";
 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://e-commerce-api-3wara.vercel.app";
+
 export default function ProfilePage() {
   const [user, setUser] = useState(null);
 
@@ -13,7 +15,7 @@ export default function ProfilePage() {
         const token = localStorage.getItem("token");
 
         const response = await axios.get(
-          "https://e-commerce-api-3wara.vercel.app/auth/me",
+          `${API_BASE_URL}/auth/me`,
           {
             headers: {
               Authorization: `Bearer ${token}`,

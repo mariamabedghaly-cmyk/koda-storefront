@@ -1,47 +1,37 @@
-
 import { useEffect, useState } from "react";
-import axios from "axios";
 import { MapPin, Plus } from "lucide-react";
+import { API } from "../../API";
 
 const input =
   "w-full min-w-0 border border-slate-200 rounded-lg px-4 py-2.5 placeholder:text-gray-400 outline-none focus:border-indigo-500";
 
+const EMPTY_ADDRESS = {
+  country: "",
+  city: "",
+  street: "",
+  building: "",
+  postalCode: "",
+};
+
 export default function AddressBook({ userId }) {
   const [addresses, setAddresses] = useState([]);
-
-  const [newAddress, setNewAddress] = useState({
-    country: "",
-    city: "",
-    street: "",
-    building: "",
-    postalCode: "",
-  });
+  const [newAddress, setNewAddress] = useState(EMPTY_ADDRESS);
+  const [notice, setNotice] = useState("");
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    if (!userId) return;
-
     const getAddresses = async () => {
       try {
-        const token = localStorage.getItem("token");
-   
-        const response = await axios.get(
-          `https://e-commerce-api-3wara.vercel.app/users/${userId}`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-
+        const response = await API.get("/auth/me");
         const user = response.data.user || response.data;
         setAddresses(user.addresses || []);
       } catch (error) {
-        console.error("Error fetching addresses:", error);
+        setNotice("Could not load your addresses right now.");
       }
     };
 
     getAddresses();
-  }, [userId]);
+  }, []);
 
   const handleChange = (e) => {
     setNewAddress({
@@ -51,30 +41,32 @@ export default function AddressBook({ userId }) {
   };
 
   const handleAddAddress = async () => {
+    if (!userId) {
+      return;
+    }
+
+    setSaving(true);
+    setNotice("");
+
     try {
-      const token = localStorage.getItem("token");
       const updatedAddresses = [...addresses, newAddress];
-      await axios.put(
-        `https://e-commerce-api-3.vercel.app/users/${userId}`,
-        { addresses: updatedAddresses },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      setAddresses(updatedAddresses);
-
-      setNewAddress({
-        country: "",
-        city: "",
-        street: "",
-        building: "",
-        postalCode: "",
+      const response = await API.patch(`/users/${userId}`, {
+        addresses: updatedAddresses,
       });
+
+      const saved = response.data?.user?.addresses || [];
+      setAddresses(saved);
+
+      if (saved.length > addresses.length) {
+        setNewAddress(EMPTY_ADDRESS);
+        setNotice("Address saved.");
+      } else {
+        setNotice("The server did not keep this address. The API accepts only username, phone and avatar on this endpoint.");
+      }
     } catch (error) {
-      console.error("Error adding address:", error);
+      setNotice(error.response?.data?.message || "Could not save this address.");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -151,12 +143,15 @@ export default function AddressBook({ userId }) {
         />
       </div>
 
+      {notice ? <p className="mt-3 text-xs text-slate-500">{notice}</p> : null}
+
       <button
         onClick={handleAddAddress}
-        className="flex items-center gap-2 bg-indigo-600 text-white font-medium px-4 py-2 rounded-lg mt-4 hover:bg-indigo-700"
+        disabled={saving}
+        className="flex items-center gap-2 bg-indigo-600 text-white font-medium px-4 py-2 rounded-lg mt-4 hover:bg-indigo-700 disabled:opacity-60"
       >
         <Plus className="w-4 h-4" />
-        Add Address
+        {saving ? "Saving..." : "Add Address"}
       </button>
     </div>
   );

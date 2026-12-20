@@ -1,7 +1,8 @@
 
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
+import { toast } from 'sonner';
 import {
   Minus,
   Plus,
@@ -12,9 +13,22 @@ import {
 } from 'lucide-react';
 
 import ReviewsSection from '../components/reviews/ReviewsSection';
+import { API } from '../API';
+import { useAuth } from '../context/AuthContext';
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://e-commerce-api-3wara.vercel.app';
+
+function formatPrice(value) {
+  return `${Number(value || 0).toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })} EGP`;
+}
 
 export default function ProductDetailsPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const { token } = useAuth();
 
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -22,6 +36,7 @@ export default function ProductDetailsPage() {
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [isZoomed, setIsZoomed] = useState(false);
+  const [addingToCart, setAddingToCart] = useState(false);
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -29,9 +44,7 @@ export default function ProductDetailsPage() {
         setLoading(true);
         setError('');
 
-        const response = await axios.get(
-          `https://e-commerce-api-3wara.vercel.app/products/${id}`
-        );
+        const response = await axios.get(`${API_BASE_URL}/products/${id}`);
 
         setProduct(response.data.product);
         setSelectedImage(0);
@@ -95,6 +108,24 @@ export default function ProductDetailsPage() {
   const decreaseQuantity = () => {
     if (quantity > 1) {
       setQuantity(quantity - 1);
+    }
+  };
+
+  const addToCart = async () => {
+    if (!token) {
+      navigate('/login', { state: { from: `/products/${id}` } });
+      return;
+    }
+
+    setAddingToCart(true);
+
+    try {
+      await API.post('/carts/items', { productId: product._id, quantity });
+      toast.success(`${quantity} x ${product.name} added to your cart`);
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Could not add this product to your cart');
+    } finally {
+      setAddingToCart(false);
     }
   };
 
@@ -191,14 +222,14 @@ export default function ProductDetailsPage() {
 
           <div className="flex items-center gap-3 mb-5">
             <span className="text-3xl font-bold text-gray-900">
-              ${product.discountPrice ?? product.price}
+              {formatPrice(product.discountPrice ?? product.price)}
             </span>
 
             {product.discountPrice &&
               product.discountPrice < product.price && (
                 <>
                   <span className="text-lg text-gray-400 line-through">
-                    ${product.price}
+                    {formatPrice(product.price)}
                   </span>
 
                   <span className="bg-red-100 text-red-600 text-sm font-semibold px-3 py-1 rounded-full">
@@ -263,11 +294,12 @@ export default function ProductDetailsPage() {
           </div>
 
           <button
-            disabled={product.stock <= 0}
+            onClick={addToCart}
+            disabled={product.stock <= 0 || addingToCart}
             className="w-full md:w-auto flex items-center justify-center gap-2 bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed"
           >
             <ShoppingCart size={20} />
-            {product.stock > 0 ? 'Add to Cart' : 'Out of Stock'}
+            {product.stock <= 0 ? 'Out of Stock' : addingToCart ? 'Adding...' : 'Add to Cart'}
           </button>
         </div>
       </div>

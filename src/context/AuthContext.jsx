@@ -34,12 +34,16 @@ export function AuthProvider({ children }) {
     }
   }, [user]);
 
+  const signIn = useCallback((nextToken, nextUser) => {
+    setToken(nextToken);
+    setUser(nextUser);
+  }, []);
+
   const login = useCallback(async (email, password) => {
     const res = await axios.post(`${API_BASE_URL}/auth/login`, { email, password });
-    setToken(res.data.token);
-    setUser(res.data.user);
+    signIn(res.data.token, res.data.user);
     return res.data;
-  }, []);
+  }, [signIn]);
 
   const logout = useCallback(() => {
     setToken(null);
@@ -52,9 +56,10 @@ export function AuthProvider({ children }) {
       user,
       isAuthenticated: Boolean(token),
       login,
+      signIn,
       logout,
     }),
-    [token, user, login, logout]
+    [token, user, login, signIn, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

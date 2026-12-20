@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 
-const API = 'https://e-commerce-api-3wara.vercel.app/wishlists';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://e-commerce-api-3wara.vercel.app';
+const API = `${API_BASE_URL}/wishlists`;
 
 export default function WishlistPage() {
   const [items, setItems] = useState([]);
@@ -46,7 +47,7 @@ export default function WishlistPage() {
 async function moveToCart(id) {
   try {
     await axios.post(
-      'https://e-commerce-api-3wara.vercel.app/carts/items',
+      `${API_BASE_URL}/carts/items`,
       { productId: id, quantity: 1 },
       config
     );

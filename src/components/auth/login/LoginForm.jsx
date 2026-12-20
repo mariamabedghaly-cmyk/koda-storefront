@@ -1,13 +1,16 @@
 import { useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Loader, Zap, Mail, Lock } from "lucide-react";
 import { loginSchema } from "./services/loginSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginUser } from "./services/loginService";
+import { useAuth } from "../../../context/AuthContext";
 import { toast } from "sonner";
 
 export default function LoginForm() {
-    const navigate = useNavigate();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { signIn } = useAuth();
   const {
     register,
     reset,
@@ -20,14 +23,14 @@ export default function LoginForm() {
 
   const onValid = async (values) => {
     const payload = await loginUser(values);
-    if (payload.success) {
+
+    if (payload?.token) {
+      signIn(payload.token, payload.user);
       reset();
       toast.success(payload.message);
-     const x = setTimeout(() => {
-        navigate("/");
-      }, 2000);
+      navigate(location.state?.from || "/", { replace: true });
     } else {
-      toast.error(payload.message);
+      toast.error(payload?.message || "Something went wrong, please try again");
     }
   };
 
