@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import {
   ChevronLeft,
@@ -138,7 +138,9 @@ function ProductCard({ product }) {
 }
 
 export default function ShopPage() {
-  const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [searchParams] = useSearchParams();
+  const categoryParam = searchParams.get('category') || '';
+  const [filters, setFilters] = useState(() => ({ ...EMPTY_FILTERS, category: categoryParam }));
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(8);
   const [products, setProducts] = useState([]);
